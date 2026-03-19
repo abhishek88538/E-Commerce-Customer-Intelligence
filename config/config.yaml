@@ -1,0 +1,133 @@
+project:
+  name: "AI-Powered E-Commerce Customer Intelligence System"
+  version: "1.0.0"
+  description: "End-to-end ML system for churn prediction, purchase probability, and product recommendations"
+  environment: "development"
+
+# ─── Data Paths ─────────────────────────────────────────────────────────────────
+paths:
+  data:
+    raw: "data/raw"
+    processed: "data/processed"
+    interim: "data/interim"
+    external: "data/external"
+  models:
+    base: "models/"
+    churn: "models/churn_model.joblib"
+    purchase: "models/purchase_model.joblib"
+    recommender: "models/recommender_model.joblib"
+    scaler: "models/feature_scaler.joblib"
+    label_encoder: "models/label_encoder.joblib"
+  reports: "reports/"
+  logs: "logs/"
+
+# ─── Datasets ───────────────────────────────────────────────────────────────────
+datasets:
+  kaggle_ecommerce:
+    dataset_id: "mkechinov/ecommerce-behavior-data-from-multi-category-store"
+    file_name: "2019-Oct.csv"
+    description: "Multi-category ecommerce behavior dataset Nov 2019"
+  uci_online_retail:
+    dataset_id: "mashlyn/online-retail-ii-uci"
+    file_name: "online_retail_II.xlsx"
+    description: "UCI Online Retail II dataset 2009-2011"
+
+# ─── Feature Engineering ────────────────────────────────────────────────────────
+feature_engineering:
+  rfm:
+    recency_days_cap: 365
+    frequency_min: 1
+    monetary_min: 0.0
+  temporal:
+    session_gap_minutes: 30
+    features:
+      - hour_of_day
+      - day_of_week
+      - month
+      - is_weekend
+      - is_month_end
+  behavioral:
+    purchase_window_days: [7, 30, 90, 180]
+    top_categories: 20
+  churn:
+    churn_threshold_days: 90   # Customer inactive > 90 days = churned
+    prediction_window_days: 30  # Predict churn in next 30 days
+
+# ─── Models ─────────────────────────────────────────────────────────────────────
+models:
+  churn_predictor:
+    algorithm: "xgboost"
+    target: "is_churned"
+    test_size: 0.2
+    random_state: 42
+    cv_folds: 5
+    class_weight: "balanced"
+    hyperparameters:
+      n_estimators: 500
+      max_depth: 6
+      learning_rate: 0.05
+      subsample: 0.8
+      colsample_bytree: 0.8
+      min_child_weight: 3
+      reg_alpha: 0.1
+      reg_lambda: 1.0
+    optuna:
+      n_trials: 50
+      timeout: 600
+      metric: "roc_auc"
+
+  purchase_predictor:
+    algorithm: "lightgbm"
+    target: "will_purchase"
+    test_size: 0.2
+    random_state: 42
+    cv_folds: 5
+    hyperparameters:
+      n_estimators: 500
+      max_depth: 8
+      learning_rate: 0.05
+      num_leaves: 63
+      subsample: 0.8
+      colsample_bytree: 0.8
+      min_child_samples: 20
+    optuna:
+      n_trials: 50
+      timeout: 600
+      metric: "average_precision"
+
+  recommender:
+    algorithm: "svd"
+    n_factors: 100
+    n_epochs: 20
+    biased: true
+    random_state: 42
+    top_n: 10
+    min_ratings: 3
+    train_size: 0.8
+
+# ─── API ─────────────────────────────────────────────────────────────────────────
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+  title: "E-Commerce Customer Intelligence API"
+  description: "REST API for churn prediction, purchase probability, and product recommendations"
+  version: "1.0.0"
+  docs_url: "/docs"
+  redoc_url: "/redoc"
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8501"
+    - "https://your-domain.com"
+  rate_limit:
+    requests_per_minute: 100
+
+# ─── Monitoring ──────────────────────────────────────────────────────────────────
+monitoring:
+  enable_metrics: true
+  metrics_endpoint: "/metrics"
+  alert_thresholds:
+    churn_high_risk: 0.7    # Alert if churn prob > 70%
+    api_latency_ms: 500     # Alert if API p95 > 500ms
+    model_drift_psi: 0.2    # Alert if PSI > 0.2
