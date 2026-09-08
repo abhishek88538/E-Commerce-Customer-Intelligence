@@ -72,7 +72,7 @@ with st.sidebar:
     st.markdown("### Navigation")
     page = st.radio(
         "Go to",
-        ["📊 Business Overview", "⚠️ Churn Analysis", "🎯 Recommendations"],
+        ["🏠 Main App (Business Overview)", "⚠️ Churn Analysis", "🎯 Recommendations"],
         label_visibility="collapsed"
     )
 
@@ -88,7 +88,7 @@ with st.sidebar:
     st.caption("v1.0.0 | Data Scientist Portfolio Project")
 
 # ── Route to pages ─────────────────────────────────────────────────────────────
-if page == "📊 Business Overview":
+if "Business Overview" in page or "Main App" in page:
     from dashboard.pages import overview
     overview.render()
 elif page == "⚠️ Churn Analysis":

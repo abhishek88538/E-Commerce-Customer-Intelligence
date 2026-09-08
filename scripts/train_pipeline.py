@@ -124,7 +124,7 @@ def run_pipeline():
         "version": "1.0.0",
         "training_metadata": churn_model.training_metadata,
     }
-    joblib.dump(churn_payload, "models/churn_model.joblib", compress=3)
+    joblib.dump(churn_payload, "models/churn_model.joblib")
     console.print("  ✅ Churn model saved → models/churn_model.joblib")
 
     # ── Step 4: Train Purchase Predictor ───────────────────────────────────────
@@ -152,7 +152,7 @@ def run_pipeline():
         "version": "1.0.0",
         "training_metadata": purchase_model.training_metadata,
     }
-    joblib.dump(purchase_payload, "models/purchase_model.joblib", compress=3)
+    joblib.dump(purchase_payload, "models/purchase_model.joblib")
     console.print("  ✅ Purchase model saved → models/purchase_model.joblib")
 
     # ── Step 5: Train Recommender ──────────────────────────────────────────────

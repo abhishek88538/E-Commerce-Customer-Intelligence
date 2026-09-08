@@ -50,8 +50,10 @@ class DataPreprocessor:
         df = df.drop_duplicates()
 
         # 2. Fill categorical nulls
-        df["brand"] = df["brand"].fillna("unknown")
-        df["category_code"] = df["category_code"].fillna("unknown.unknown")
+        if "brand" in df.columns:
+            df["brand"] = df["brand"].fillna("unknown")
+        if "category_code" in df.columns:
+            df["category_code"] = df["category_code"].fillna("unknown.unknown")
 
         # 3. Remove invalid prices
         df = df[df["price"] > 0]
@@ -69,10 +71,11 @@ class DataPreprocessor:
         df["event_month"] = df["event_time"].dt.month
         df["is_weekend"] = df["event_dow"].isin([5, 6]).astype(int)
 
-        # 7. Split category_code into main and sub category
-        cat_split = df["category_code"].str.split(".", expand=True)
-        df["main_category"] = cat_split[0].fillna("unknown")
-        df["sub_category"] = cat_split[1].fillna("unknown") if len(cat_split.columns) > 1 else "unknown"
+        # 7. Split category_code into main and sub category if present
+        if "category_code" in df.columns:
+            cat_split = df["category_code"].str.split(".", expand=True)
+            df["main_category"] = cat_split[0].fillna("unknown")
+            df["sub_category"] = cat_split[1].fillna("unknown") if len(cat_split.columns) > 1 else "unknown"
 
         dropped = original_len - len(df)
         pct = dropped / original_len * 100

@@ -69,14 +69,18 @@ def render():
 
     with col2:
         st.subheader("Recency vs Churn Probability")
-        fig2 = px.scatter(
-            filtered.sample(min(400, len(filtered)), random_state=42),
+        sample_df = filtered.sample(min(400, len(filtered)), random_state=42)
+        scatter_kwargs = dict(
             x="recency", y="churn_prob", color="risk_label",
             size="monetary", size_max=15, opacity=0.75,
             color_discrete_map={"HIGH": "#e94560", "MEDIUM": "#f7a440", "LOW": "#28a745"},
-            trendline="ols",
             labels={"recency": "Recency (days)", "churn_prob": "Churn Probability"},
         )
+        try:
+            fig2 = px.scatter(sample_df, trendline="ols", **scatter_kwargs)
+        except Exception:
+            fig2 = px.scatter(sample_df, **scatter_kwargs)
+
         fig2.update_layout(
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0",
@@ -152,3 +156,8 @@ def render():
         mime="text/csv",
     ):
         st.success("Downloaded!")
+
+
+if __name__ == "__main__":
+    render()
+

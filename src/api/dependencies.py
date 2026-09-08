@@ -4,10 +4,15 @@ FastAPI dependency injection: model loading and registry access.
 from typing import Any
 from fastapi import HTTPException
 
-from src.api.main import get_model_registry
 from src.utils.logger import get_logger
 
 log = get_logger(__name__)
+
+_model_registry: dict = {}
+
+
+def get_model_registry() -> dict:
+    return _model_registry
 
 
 def get_churn_model() -> Any:

@@ -17,12 +17,7 @@ from src.utils.helpers import load_config
 
 log = get_logger(__name__)
 
-# ── Model Registry  (loaded once at startup) ───────────────────────────────────
-_model_registry: dict = {}
-
-
-def get_model_registry() -> dict:
-    return _model_registry
+from src.api.dependencies import get_model_registry
 
 
 @asynccontextmanager
@@ -42,7 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     for name, path in model_paths.items():
         if Path(path).exists():
             try:
-                _model_registry[name] = joblib.load(path)
+                get_model_registry()[name] = joblib.load(path)
                 log.info(f"✅ Loaded model: {name} from {path}")
             except Exception as e:
                 log.error(f"❌ Failed to load model '{name}': {e}")
@@ -52,7 +47,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator:
     yield  # Application runs here
 
     log.info("🛑 Shutting down API...")
-    _model_registry.clear()
+    get_model_registry().clear()
 
 
 def create_app() -> FastAPI:

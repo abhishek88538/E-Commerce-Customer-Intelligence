@@ -168,3 +168,8 @@ def render():
         file_name=f"recommendations_customer_{cid}.csv",
         mime="text/csv",
     )
+
+
+if __name__ == "__main__":
+    render()
+
