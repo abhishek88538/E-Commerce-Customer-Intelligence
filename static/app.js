@@ -382,3 +382,4 @@ document.addEventListener('DOMContentLoaded', () => {
         renderHistory();
     });
 });
+
