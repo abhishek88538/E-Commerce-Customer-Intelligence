@@ -361,6 +361,27 @@ def recommend_customer(customer_id: int):
 
 
 if __name__ == "__main__":
+    import socket
+    import subprocess
+    import time
+
     port = int(os.getenv("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")
+    host = os.getenv("HOST", "0.0.0.0" if os.getenv("PORT") else "127.0.0.1")
+
+    if os.name == "nt" and not os.getenv("PORT"):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if s.connect_ex(("127.0.0.1", port)) == 0:
+                try:
+                    res = subprocess.check_output(f"netstat -ano | findstr :{port}", shell=True, text=True)
+                    for line in res.strip().splitlines():
+                        if "LISTENING" in line:
+                            pid = line.split()[-1]
+                            if pid and pid not in ("0", str(os.getpid())):
+                                subprocess.run(f"taskkill /F /PID {pid}", shell=True, capture_output=True)
+                    time.sleep(0.5)
+                except Exception:
+                    pass
+
+    print(f"Starting E-Commerce Customer Intelligence Web App on http://{host}:{port}")
+    app.run(host=host, port=port, debug=os.getenv("FLASK_DEBUG", "false").lower() == "true")
 
