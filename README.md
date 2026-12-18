@@ -114,16 +114,25 @@ This system solves three core business problems:
 - Kaggle API key (for data download)
 
 ### 1. Clone & Setup
+
+**Windows (Command Prompt):**
+```bat
+git clone https://github.com/abhishek88538/E-Commerce-Customer-Intelligence.git
+cd E-Commerce-Customer-Intelligence
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python run.py
+```
+
+**Linux / macOS:**
 ```bash
 git clone https://github.com/abhishek88538/E-Commerce-Customer-Intelligence.git
 cd E-Commerce-Customer-Intelligence
-
-# Create virtual environment
 python -m venv .venv
-source .venv/bin/activate    # Windows: .venv\Scripts\activate
-
-# Install dependencies
-make install-dev
+source .venv/bin/activate
+pip install -r requirements.txt
+python run.py
 ```
 
 ### 2. Configure Credentials
