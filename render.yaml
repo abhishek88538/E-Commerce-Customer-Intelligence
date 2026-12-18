@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: ecommerce-customer-intelligence-api
+    name: ecommerce-customer-intelligence
     env: python
     buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT --workers 2
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     plan: free
     autoDeploy: true
     envVars:

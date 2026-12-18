@@ -230,7 +230,7 @@ class RecommenderEngine:
                         item_id,
                         float(
                             np.clip(
-                                all_scores[self._item_index[item_id]],
+                                1.0 + 4.0 / (1.0 + np.exp(-float(all_scores[self._item_index[item_id]]) * 6.0)),
                                 1.0,
                                 5.0,
                             )

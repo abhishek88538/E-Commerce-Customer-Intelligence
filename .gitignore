@@ -56,8 +56,10 @@ data/processed/
 *.pickle
 
 # ─── Model Artifacts ──────────────────────────────────────────────────────────
-/models/
-*.joblib
+/models/*
+!/models/churn_model.joblib
+!/models/purchase_model.joblib
+!/models/recommender_model.joblib
 *.model
 *.bin
 mlruns/

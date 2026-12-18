@@ -44,10 +44,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=builder /build/wheels /wheels
 RUN pip install --no-cache /wheels/*
 
-# Copy application code
+# Copy application code and pre-trained models
+COPY app.py ./app.py
+COPY templates/ ./templates/
+COPY static/ ./static/
 COPY src/ ./src/
 COPY config/ ./config/
-RUN mkdir -p /app/models /app/logs
+COPY models/ ./models/
+COPY reports/ ./reports/
+RUN mkdir -p /app/logs
 
 # Set ownership
 RUN chown -R appuser:appgroup /app
@@ -63,11 +68,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     API_HOST=0.0.0.0 \
     API_PORT=8000
 
-EXPOSE 8000
+EXPOSE 5000
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost:5000/health || exit 1
 
 # Entrypoint
-CMD ["sh", "-c", "uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${API_WORKERS:-2}"]
+CMD ["sh", "-c", "gunicorn app:app --bind 0.0.0.0:${PORT:-5000} --workers ${API_WORKERS:-2} --timeout 120"]

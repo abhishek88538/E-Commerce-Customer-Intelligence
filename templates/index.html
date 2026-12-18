@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Customer Intelligence AI</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Gradient Glows -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon">🛒</div>
+                <div>
+                    <h1>E-Commerce Intelligence AI</h1>
+                    <p class="subtitle">Real-Time Churn Prediction, Purchase Intent &amp; SVD Recommendation Engine</p>
+                </div>
+            </div>
+            <div class="header-badge" id="header-badge">
+                <span class="pulse-dot"></span>
+                <span id="model-badge-text">Models Active: <strong>Loading...</strong></span>
+            </div>
+        </header>
+
+        <!-- KPI Strip -->
+        <section class="kpi-strip">
+            <div class="card kpi-card">
+                <span class="kpi-label">Churn Predictor (XGBoost)</span>
+                <strong class="kpi-value" id="kpi-churn-auc">--</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Purchase Predictor (LightGBM)</span>
+                <strong class="kpi-value" id="kpi-purchase-auc">--</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Recommender Users</span>
+                <strong class="kpi-value" id="kpi-rec-users">--</strong>
+            </div>
+            <div class="card kpi-card">
+                <span class="kpi-label">Catalog Products</span>
+                <strong class="kpi-value" id="kpi-rec-products">--</strong>
+            </div>
+        </section>
+
+        <!-- Mode Navigation -->
+        <nav class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-tab="churn-tab">⚠️ Churn Predictor (XGBoost + SHAP)</button>
+            <button type="button" class="mode-tab" data-tab="purchase-tab">🛍️ Purchase Intent (LightGBM)</button>
+            <button type="button" class="mode-tab" data-tab="recommend-tab">🎯 Product Recommender (SVD)</button>
+        </nav>
+
+        <!-- TAB 1: CHURN PREDICTOR -->
+        <div class="tab-panel active" id="churn-tab">
+            <main class="dashboard-grid">
+                <!-- Left Column: Input & Presets -->
+                <section class="card input-card">
+                    <div class="card-header">
+                        <h2>Customer RFM Profile</h2>
+                        <span class="hint">Configure behavioral metrics or choose a preset</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="churn-customer-id">Customer ID</label>
+                                <input type="number" id="churn-customer-id" class="glass-input" value="17850" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="churn-recency">Recency (Days Since Purchase)</label>
+                                <input type="number" id="churn-recency" class="glass-input" value="120" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="churn-frequency">Purchase Frequency (Orders)</label>
+                                <input type="number" id="churn-frequency" class="glass-input" value="3" min="1" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="churn-monetary">Total Spend (£)</label>
+                                <input type="number" id="churn-monetary" class="glass-input" value="240" min="0" step="10">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="churn-aov">Average Order Value (£)</label>
+                                <input type="number" id="churn-aov" class="glass-input" value="80" min="0" step="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="churn-lifetime">Customer Lifetime (Days)</label>
+                                <input type="number" id="churn-lifetime" class="glass-input" value="240" min="1" step="1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="churn-rate">Purchase Rate (Orders / Day)</label>
+                            <input type="number" id="churn-rate" class="glass-input" value="0.0125" min="0" step="0.001">
+                        </div>
+                    </div>
+
+                    <button type="button" id="predict-churn-btn" class="btn-primary">
+                        <span class="btn-icon">⚡</span>
+                        <span class="btn-text-content">Predict Churn Risk</span>
+                    </button>
+
+                    <div class="presets-section">
+                        <h3>Try Quick Customer Presets</h3>
+                        <div class="preset-chips">
+                            <button type="button" class="chip churn-preset"
+                                data-id="1042" data-recency="165" data-frequency="2" data-monetary="140" data-aov="70" data-lifetime="220" data-rate="0.009">
+                                🚨 Dormant At-Risk
+                            </button>
+                            <button type="button" class="chip churn-preset"
+                                data-id="17850" data-recency="65" data-frequency="6" data-monetary="680" data-aov="113" data-lifetime="300" data-rate="0.02">
+                                ⚠️ Cooling Off
+                            </button>
+                            <button type="button" class="chip churn-preset"
+                                data-id="2001" data-recency="8" data-frequency="32" data-monetary="4850" data-aov="151" data-lifetime="420" data-rate="0.076">
+                                💎 VIP Loyal Buyer
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Right Column: Result & SHAP Breakdown -->
+                <section class="results-column">
+                    <div class="card result-card">
+                        <div class="placeholder-state" id="churn-placeholder">
+                            <div class="placeholder-icon">🔍</div>
+                            <h3>Ready for Churn Analysis</h3>
+                            <p>Adjust customer RFM metrics or pick a preset and click <strong>Predict Churn Risk</strong>.</p>
+                        </div>
+
+                        <div class="active-result-state hidden" id="churn-active-result">
+                            <div class="result-top">
+                                <div class="emoji-badge" id="churn-emoji-badge">🚨</div>
+                                <div class="result-info">
+                                    <span class="badge-tag" id="churn-risk-tag">HIGH RISK</span>
+                                    <h2 id="churn-label-heading">78.4% Churn Risk</h2>
+                                    <p class="emotion-desc" id="churn-desc">High probability of disengagement.</p>
+                                </div>
+                            </div>
+
+                            <div class="confidence-container">
+                                <div class="confidence-header">
+                                    <span>Predicted Churn Probability</span>
+                                    <span class="confidence-val" id="churn-prob-val">0%</span>
+                                </div>
+                                <div class="confidence-bar-track">
+                                    <div class="confidence-bar-fill" id="churn-prob-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="action-callout">
+                                <span class="callout-label">Recommended Retention Action</span>
+                                <p id="churn-recommendation">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card breakdown-card">
+                        <div class="card-header">
+                            <h2>SHAP Feature Contributions</h2>
+                            <span class="hint">Per-customer prediction drivers</span>
+                        </div>
+                        <div class="breakdown-list" id="churn-shap-list">
+                            <div class="breakdown-placeholder">Run a churn prediction to inspect SHAP feature impacts.</div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- TAB 2: PURCHASE INTENT PREDICTOR -->
+        <div class="tab-panel" id="purchase-tab">
+            <main class="dashboard-grid">
+                <section class="card input-card">
+                    <div class="card-header">
+                        <h2>Purchase Propensity Inputs</h2>
+                        <span class="hint">Forecast likelihood of next-30-day conversion</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="purch-customer-id">Customer ID</label>
+                                <input type="number" id="purch-customer-id" class="glass-input" value="17850" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="purch-recency">Recency (Days)</label>
+                                <input type="number" id="purch-recency" class="glass-input" value="10" min="0" step="1">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="purch-frequency">Order Frequency</label>
+                                <input type="number" id="purch-frequency" class="glass-input" value="18" min="1" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label for="purch-monetary">Total Spend (£)</label>
+                                <input type="number" id="purch-monetary" class="glass-input" value="2150" min="0" step="10">
+                            </div>
+                        </div>
+
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label for="purch-aov">Avg Order Value (£)</label>
+                                <input type="number" id="purch-aov" class="glass-input" value="119" min="0" step="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="purch-lifetime">Lifetime (Days)</label>
+                                <input type="number" id="purch-lifetime" class="glass-input" value="320" min="1" step="1">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="purch-rate">Purchase Rate (Orders / Day)</label>
+                            <input type="number" id="purch-rate" class="glass-input" value="0.056" min="0" step="0.001">
+                        </div>
+                    </div>
+
+                    <button type="button" id="predict-purchase-btn" class="btn-primary">
+                        <span class="btn-icon">🛍️</span>
+                        <span class="btn-text-content">Predict Purchase Intent</span>
+                    </button>
+
+                    <div class="presets-section">
+                        <h3>Try Quick Intent Presets</h3>
+                        <div class="preset-chips">
+                            <button type="button" class="chip purchase-preset"
+                                data-id="2005" data-recency="5" data-frequency="24" data-monetary="3400" data-aov="141" data-lifetime="360" data-rate="0.067">
+                                🔥 Active Repeat Buyer
+                            </button>
+                            <button type="button" class="chip purchase-preset"
+                                data-id="1420" data-recency="35" data-frequency="5" data-monetary="510" data-aov="102" data-lifetime="210" data-rate="0.024">
+                                👀 Occasional Shopper
+                            </button>
+                            <button type="button" class="chip purchase-preset"
+                                data-id="1088" data-recency="140" data-frequency="2" data-monetary="120" data-aov="60" data-lifetime="250" data-rate="0.008">
+                                💤 Inactive Customer
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-column">
+                    <div class="card result-card">
+                        <div class="placeholder-state" id="purch-placeholder">
+                            <div class="placeholder-icon">🛍️</div>
+                            <h3>Ready for Intent Scoring</h3>
+                            <p>Configure customer activity and click <strong>Predict Purchase Intent</strong>.</p>
+                        </div>
+
+                        <div class="active-result-state hidden" id="purch-active-result">
+                            <div class="result-top">
+                                <div class="emoji-badge" id="purch-emoji-badge">🔥</div>
+                                <div class="result-info">
+                                    <span class="badge-tag" id="purch-tier-tag">High Intent</span>
+                                    <h2 id="purch-label-heading">Likely to Purchase</h2>
+                                    <p class="emotion-desc" id="purch-desc">Strong conversion signal.</p>
+                                </div>
+                            </div>
+
+                            <div class="confidence-container">
+                                <div class="confidence-header">
+                                    <span>30-Day Purchase Probability</span>
+                                    <span class="confidence-val" id="purch-prob-val">0%</span>
+                                </div>
+                                <div class="confidence-bar-track">
+                                    <div class="confidence-bar-fill" id="purch-prob-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+
+                            <div class="action-callout">
+                                <span class="callout-label">Suggested Campaign Action</span>
+                                <p id="purch-action">--</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card breakdown-card">
+                        <div class="card-header">
+                            <h2>LightGBM Feature Signals</h2>
+                            <span class="hint">Key drivers behind purchase intent</span>
+                        </div>
+                        <div class="breakdown-list" id="purch-shap-list">
+                            <div class="breakdown-placeholder">Run a purchase prediction to inspect feature contributions.</div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- TAB 3: PRODUCT RECOMMENDER -->
+        <div class="tab-panel" id="recommend-tab">
+            <main class="dashboard-grid">
+                <section class="card input-card">
+                    <div class="card-header">
+                        <h2>Collaborative Filtering (SVD)</h2>
+                        <span class="hint">Generate personalised top-N product picks</span>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rec-customer-id">Customer ID (1000 – 2999)</label>
+                            <input type="number" id="rec-customer-id" class="glass-input" value="1005" min="1">
+                        </div>
+
+                        <div class="form-group">
+                            <div class="label-row">
+                                <label for="rec-top-n">Top N Recommendations</label>
+                                <span class="range-val" id="rec-top-n-val">8 items</span>
+                            </div>
+                            <input type="range" id="rec-top-n" class="glass-range" min="3" max="15" value="8">
+                        </div>
+                    </div>
+
+                    <button type="button" id="recommend-btn" class="btn-primary">
+                        <span class="btn-icon">🎯</span>
+                        <span class="btn-text-content">Generate Recommendations</span>
+                    </button>
+
+                    <div class="presets-section">
+                        <h3>Sample Customer IDs</h3>
+                        <div class="preset-chips">
+                            <button type="button" class="chip rec-preset" data-id="1005">👤 Customer #1005</button>
+                            <button type="button" class="chip rec-preset" data-id="1250">👤 Customer #1250</button>
+                            <button type="button" class="chip rec-preset" data-id="1500">👤 Customer #1500</button>
+                            <button type="button" class="chip rec-preset" data-id="2001">👤 Customer #2001</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="results-column">
+                    <div class="card breakdown-card">
+                        <div class="card-header">
+                            <h2 id="rec-result-title">Personalised Recommendations</h2>
+                            <span class="hint" id="rec-result-subtitle">SVD Matrix Factorization</span>
+                        </div>
+                        <div class="breakdown-list" id="rec-list">
+                            <div class="breakdown-placeholder">Enter a Customer ID and click <strong>Generate Recommendations</strong>.</div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Bottom Section: History Log -->
+        <section class="card history-card">
+            <div class="card-header">
+                <h2>Prediction &amp; Recommendation History Log</h2>
+                <button type="button" id="clear-history-btn" class="btn-text">Clear History</button>
+            </div>
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Customer &amp; Input Summary</th>
+                            <th>Prediction / Result</th>
+                            <th>Score / Confidence</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr class="empty-row">
+                            <td colspan="5">No predictions yet. Run a churn check, purchase forecast, or product recommendation above!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>E-Commerce Customer Intelligence AI &bull; Built with Python, Flask, XGBoost, LightGBM, SHAP &amp; SVD &bull; Abhishek Mishra</p>
+        </footer>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
