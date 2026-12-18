@@ -20,8 +20,8 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/your-username/ecommerce-customer-intelligence"
-Documentation = "https://your-username.github.io/ecommerce-customer-intelligence"
+Repository = "https://github.com/abhishek88538/E-Commerce-Customer-Intelligence"
+Documentation = "https://abhishek88538.github.io/E-Commerce-Customer-Intelligence"
 
 [tool.black]
 line-length = 100

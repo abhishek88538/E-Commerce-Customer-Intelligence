@@ -42,12 +42,18 @@ def render():
 
     # ── KPIs ──────────────────────────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
-    high_risk = (filtered["risk_label"] == "HIGH").sum()
-    revenue_at_risk = filtered[filtered["risk_label"] == "HIGH"]["monetary"].sum()
+    high_risk = int((filtered["risk_label"] == "HIGH").sum())
+    med_risk = int((filtered["risk_label"] == "MEDIUM").sum())
+    revenue_at_risk = float(filtered[filtered["risk_label"] == "HIGH"]["monetary"].sum())
+    avg_prob = float(filtered["churn_prob"].mean()) if not filtered.empty else 0.0
     c1.metric("🔴 High Risk", f"{high_risk:,}")
-    c2.metric("🟡 Medium Risk", f"{(filtered['risk_label'] == 'MEDIUM').sum():,}")
+    c2.metric("🟡 Medium Risk", f"{med_risk:,}")
     c3.metric("💸 Revenue at Risk", f"£{revenue_at_risk:,.0f}")
-    c4.metric("📉 Avg Churn Prob", f"{filtered['churn_prob'].mean():.1%}")
+    c4.metric("📉 Avg Churn Prob", f"{avg_prob:.1%}")
+
+    if filtered.empty:
+        st.warning("No customers match the selected filters. Adjust the Risk Level or Threshold in the sidebar.")
+        return
 
     st.markdown("---")
 
@@ -65,7 +71,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0", legend_title_text="Risk",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with col2:
         st.subheader("Recency vs Churn Probability")
@@ -85,7 +91,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0",
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
     # ── SHAP Feature Importance ───────────────────────────────────────────────
     st.subheader("🔍 Top Churn Drivers (SHAP Feature Importance)")
@@ -106,7 +112,7 @@ def render():
         xaxis_title="Mean |SHAP Value|",
         margin=dict(l=200, t=20, b=20),
     )
-    st.plotly_chart(fig3, use_container_width=True)
+    st.plotly_chart(fig3, width="stretch")
 
     # ── Individual Customer Lookup ────────────────────────────────────────────
     st.markdown("---")
@@ -137,7 +143,7 @@ def render():
                 number={"suffix": "%", "font": {"color": "#e2e8f0"}},
             ))
             fig4.update_layout(paper_bgcolor="rgba(0,0,0,0)", height=280)
-            st.plotly_chart(fig4, use_container_width=True)
+            st.plotly_chart(fig4, width="stretch")
         else:
             st.info("Customer not in filtered dataset. Adjust filters.")
 
@@ -147,7 +153,7 @@ def render():
         "churn_prob", ascending=False
     )[["customer_id", "recency", "frequency", "monetary", "churn_prob"]].head(50)
     high_risk_df["churn_prob"] = (high_risk_df["churn_prob"] * 100).round(1).astype(str) + "%"
-    st.dataframe(high_risk_df, use_container_width=True, hide_index=True)
+    st.dataframe(high_risk_df, width="stretch", hide_index=True)
 
     if st.download_button(
         "📥 Download High Risk List",

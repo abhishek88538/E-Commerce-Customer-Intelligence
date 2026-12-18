@@ -56,7 +56,7 @@ data/processed/
 *.pickle
 
 # ─── Model Artifacts ──────────────────────────────────────────────────────────
-models/
+/models/
 *.joblib
 *.model
 *.bin

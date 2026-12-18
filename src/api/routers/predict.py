@@ -5,7 +5,7 @@ import time
 from typing import Any
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 
 from src.api.schemas import (
     ChurnPredictionRequest,
@@ -43,9 +43,9 @@ def _churn_risk_label(prob: float) -> tuple[str, str]:
 )
 async def predict_churn(
     request: ChurnPredictionRequest,
-    model: Any = Depends(get_churn_model),
 ) -> ChurnPredictionResponse:
     """Predict churn probability for a single customer."""
+    model: Any = get_churn_model()
     try:
         # Build feature row — exclude customer_id
         features = request.model_dump(exclude={"customer_id"})
@@ -110,9 +110,9 @@ async def predict_churn(
 )
 async def predict_churn_batch(
     request: BatchChurnRequest,
-    model: Any = Depends(get_churn_model),
 ) -> BatchChurnResponse:
     """Batch prediction for multiple customers in one API call."""
+    model: Any = get_churn_model()
     start = time.perf_counter()
     results = []
 
@@ -153,9 +153,9 @@ async def predict_churn_batch(
 )
 async def predict_purchase(
     request: PurchasePredictionRequest,
-    model: Any = Depends(get_purchase_model),
 ) -> PurchasePredictionResponse:
     """Predict likelihood of a customer purchasing in the next window."""
+    model: Any = get_purchase_model()
     try:
         features = request.model_dump(exclude={"customer_id"})
         payload = model if isinstance(model, dict) else {"model": model}

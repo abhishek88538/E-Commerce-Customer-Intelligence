@@ -61,7 +61,7 @@ def render():
             font_color="#e2e8f0", legend_font_color="#e2e8f0",
             margin=dict(t=10, b=10),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with col2:
         st.subheader("Revenue Distribution by Segment")
@@ -77,7 +77,7 @@ def render():
             font_color="#e2e8f0", coloraxis_showscale=False,
             margin=dict(t=10, b=10),
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
     # ── Charts Row 2 ─────────────────────────────────────────────────────────
     col3, col4 = st.columns(2)
@@ -95,7 +95,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0",
         )
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
     with col4:
         st.subheader("Churn Probability Distribution")
@@ -110,14 +110,14 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0", bargap=0.05,
         )
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
     # ── Data Table ────────────────────────────────────────────────────────────
     st.subheader("Customer Overview Table")
     st.dataframe(
         df[["customer_id", "recency", "frequency", "monetary",
             "customer_segment", "churn_prob"]].head(100),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 

@@ -42,15 +42,19 @@ def get_logger(name: Optional[str] = None) -> "logger":
             ),
             serialize=True,
         )
-        # Also write to file
-        logger.add(
-            "logs/app_{time:YYYY-MM-DD}.log",
-            level=log_level,
-            rotation="00:00",
-            retention="30 days",
-            compression="zip",
-            serialize=True,
-        )
+        # Also write to file when filesystem is writable
+        try:
+            os.makedirs("logs", exist_ok=True)
+            logger.add(
+                "logs/app_{time:YYYY-MM-DD}.log",
+                level=log_level,
+                rotation="00:00",
+                retention="30 days",
+                compression="zip",
+                serialize=True,
+            )
+        except OSError:
+            pass
     else:
         # Colored, human-readable for development
         logger.add(

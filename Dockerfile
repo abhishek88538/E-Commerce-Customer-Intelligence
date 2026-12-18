@@ -47,7 +47,7 @@ RUN pip install --no-cache /wheels/*
 # Copy application code
 COPY src/ ./src/
 COPY config/ ./config/
-COPY models/ ./models/ 2>/dev/null || true
+RUN mkdir -p /app/models /app/logs
 
 # Set ownership
 RUN chown -R appuser:appgroup /app
@@ -70,4 +70,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
 # Entrypoint
-CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "4"]
+CMD ["sh", "-c", "uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${API_WORKERS:-2}"]

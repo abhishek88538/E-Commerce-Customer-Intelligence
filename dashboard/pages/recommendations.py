@@ -81,7 +81,7 @@ def render():
         display_recs["price"] = "£" + display_recs["price"].astype(str)
         st.dataframe(
             display_recs[["rank", "product_id", "category", "brand", "price", "match"]],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
@@ -98,7 +98,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font_color="#e2e8f0", coloraxis_showscale=False, height=300,
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     # ── Recommendation Confidence ─────────────────────────────────────────────
     st.subheader("📈 Recommendation Confidence Scores")
@@ -121,12 +121,12 @@ def render():
         yaxis=dict(range=[0, 105]),
         height=300,
     )
-    st.plotly_chart(fig2, use_container_width=True)
+    st.plotly_chart(fig2, width="stretch")
 
     # ── Purchase History ──────────────────────────────────────────────────────
     st.markdown("---")
     with st.expander("📜 Customer Purchase History"):
-        st.dataframe(history, use_container_width=True, hide_index=True)
+        st.dataframe(history, width="stretch", hide_index=True)
 
     # ── Category Analysis ─────────────────────────────────────────────────────
     col5, col6 = st.columns(2)
@@ -139,7 +139,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", font_color="#e2e8f0",
             margin=dict(t=10, b=10), height=300,
         )
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
     with col6:
         st.subheader("💡 Category Overlap (History vs Recs)")
@@ -159,7 +159,7 @@ def render():
             paper_bgcolor="rgba(0,0,0,0)", font_color="#e2e8f0",
             margin=dict(t=10, b=10), height=300,
         )
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
     # ── Download ──────────────────────────────────────────────────────────────
     st.download_button(

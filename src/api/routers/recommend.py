@@ -2,7 +2,7 @@
 Recommendations router: product recommendation endpoint.
 """
 from typing import Any, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from src.api.schemas import RecommendationResponse, ProductRecommendation
 from src.api.dependencies import get_recommender
@@ -25,9 +25,9 @@ async def get_recommendations(
     customer_id: int,
     top_n: int = Query(default=10, ge=1, le=50, description="Number of recommendations"),
     exclude_purchased: bool = Query(default=True, description="Exclude already-purchased items"),
-    recommender: Any = Depends(get_recommender),
 ) -> RecommendationResponse:
     """Get top-N product recommendations for a customer."""
+    recommender: Any = get_recommender()
     try:
         raw_recs = recommender.recommend(
             customer_id=customer_id,

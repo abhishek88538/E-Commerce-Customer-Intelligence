@@ -115,8 +115,8 @@ This system solves three core business problems:
 
 ### 1. Clone & Setup
 ```bash
-git clone https://github.com/your-username/ecommerce-customer-intelligence.git
-cd ecommerce-customer-intelligence
+git clone https://github.com/abhishek88538/E-Commerce-Customer-Intelligence.git
+cd E-Commerce-Customer-Intelligence
 
 # Create virtual environment
 python -m venv .venv
@@ -250,6 +250,19 @@ Ecommerce/
 ├── Makefile                 # make train | api | test | deploy
 └── requirements.txt
 ```
+
+---
+
+## 🌐 Cloud Deployment (Streamlit Community Cloud & Render)
+
+### 1. Streamlit Dashboard (Streamlit Community Cloud)
+- **Main file path:** `dashboard/app.py`
+- **Repository:** `abhishek88538/E-Commerce-Customer-Intelligence` (`main` branch)
+- **1-Click Deploy Link:** [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=abhishek88538/E-Commerce-Customer-Intelligence&branch=main&mainModule=dashboard/app.py)
+
+### 2. FastAPI Backend (Render / Procfile / Docker)
+- **Render Blueprint (`render.yaml`):** [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/abhishek88538/E-Commerce-Customer-Intelligence)
+- **Start command (`Procfile`):** `uvicorn src.api.main:app --host 0.0.0.0 --port $PORT --workers 2`
 
 ---
 
